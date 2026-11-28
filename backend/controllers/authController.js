@@ -21,7 +21,7 @@ const defaultUsers = [
 ];
 
 // Persistent user store
-export let memoryUsers = loadStoredUsers(defaultUsers);
+export const memoryUsers = loadStoredUsers(defaultUsers);
 
 // Ensure admin exists in stored users and has latest credentials
 const memoryAdminIdx = memoryUsers.findIndex((u) => u.role === 'admin' || u.email === adminEmail.toLowerCase());

@@ -55,12 +55,12 @@ export default function Home() {
   };
 
   useEffect(() => {
-    fetchPrompts();
+    void fetchPrompts();
   }, [category, model, sort]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    fetchPrompts();
+    void fetchPrompts();
   };
 
   const handleCopy = async (promptObj) => {
@@ -163,7 +163,7 @@ export default function Home() {
                 className="clear-search-btn"
                 onClick={() => {
                   setSearch('');
-                  fetchPrompts();
+                  void fetchPrompts();
                 }}
               >
                 ✕
@@ -199,8 +199,9 @@ export default function Home() {
         {/* Secondary Controls: Target Model & Sort */}
         <div className="secondary-filters">
           <div className="filter-group">
-            <label className="filter-label">Target Model:</label>
+            <label htmlFor="target-model-select" className="filter-label">Target Model:</label>
             <select
+              id="target-model-select"
               value={model}
               onChange={(e) => {
                 setModel(e.target.value);
@@ -217,8 +218,9 @@ export default function Home() {
           </div>
 
           <div className="filter-group">
-            <label className="filter-label">Sort By:</label>
+            <label htmlFor="sort-by-select" className="filter-label">Sort By:</label>
             <select
+              id="sort-by-select"
               value={sort}
               onChange={(e) => {
                 setSort(e.target.value);
@@ -375,8 +377,9 @@ export default function Home() {
               </div>
 
               <div className="pagination-limit">
-                <label>Per Page:</label>
+                <label htmlFor="per-page-select">Per Page:</label>
                 <select
+                  id="per-page-select"
                   value={promptsPerPage}
                   onChange={(e) => {
                     setPromptsPerPage(Number(e.target.value));

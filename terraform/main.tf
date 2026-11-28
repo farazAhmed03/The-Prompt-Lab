@@ -24,3 +24,15 @@ resource "aws_instance" "devops_server" {
     ManagedBy   = "Terraform"
   }
 }
+
+
+# Terraform Backend Configuration (Modern Native S3 Locking)
+terraform {
+  backend "s3" {
+    bucket       = "mera-project-state-bucket-244924579304-us-east-1-an"
+    key          = "state-file/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}

@@ -39,8 +39,9 @@ export default function Register() {
 
         <form onSubmit={handleRegister} className="auth-form">
           <div className="form-group">
-            <label>Full Name</label>
+            <label htmlFor="reg-name">Full Name</label>
             <input
+              id="reg-name"
               type="text"
               required
               placeholder="e.g. Alex Morgan"
@@ -50,8 +51,9 @@ export default function Register() {
           </div>
 
           <div className="form-group">
-            <label>Email Address</label>
+            <label htmlFor="reg-email">Email Address</label>
             <input
+              id="reg-email"
               type="email"
               required
               placeholder="name@company.com"
@@ -61,8 +63,9 @@ export default function Register() {
           </div>
 
           <div className="form-group">
-            <label>Password (min. 6 characters)</label>
+            <label htmlFor="reg-password">Password (min. 6 characters)</label>
             <input
+              id="reg-password"
               type="password"
               required
               minLength="6"

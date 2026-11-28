@@ -5,7 +5,7 @@ import { initialSeedPrompts } from '../config/seedPrompts.js';
 import { escapeRegex, isCleanString, sanitizeHtml } from '../utils/security.js';
 
 // In-Memory store fallback
-export let memoryPrompts = [...initialSeedPrompts];
+export const memoryPrompts = [...initialSeedPrompts];
 
 // @desc    Seed default prompts into MongoDB if empty or outdated
 export const ensureDefaultPrompts = async () => {

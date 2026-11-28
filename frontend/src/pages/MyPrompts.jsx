@@ -46,7 +46,7 @@ export default function MyPrompts() {
   };
 
   useEffect(() => {
-    fetchMyPrompts();
+    void fetchMyPrompts();
   }, []);
 
   const handleOpenCreate = () => {
@@ -226,8 +226,9 @@ export default function MyPrompts() {
 
             <form onSubmit={handleSubmit} className="modal-form">
               <div className="form-group">
-                <label>Prompt Title *</label>
+                <label htmlFor="prompt-title">Prompt Title *</label>
                 <input
+                  id="prompt-title"
                   type="text"
                   placeholder="e.g. Production Dockerfile Architect for Node.js"
                   value={formData.title}
@@ -238,8 +239,9 @@ export default function MyPrompts() {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label>Category *</label>
+                  <label htmlFor="prompt-category">Category *</label>
                   <select
+                    id="prompt-category"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   >
@@ -252,8 +254,9 @@ export default function MyPrompts() {
                 </div>
 
                 <div className="form-group">
-                  <label>Target AI Model *</label>
+                  <label htmlFor="prompt-target-model">Target AI Model *</label>
                   <select
+                    id="prompt-target-model"
                     value={formData.targetModel}
                     onChange={(e) => setFormData({ ...formData, targetModel: e.target.value })}
                   >
@@ -267,8 +270,9 @@ export default function MyPrompts() {
               </div>
 
               <div className="form-group">
-                <label>Short Description *</label>
+                <label htmlFor="prompt-description">Short Description *</label>
                 <input
+                  id="prompt-description"
                   type="text"
                   placeholder="Brief summary of what this prompt accomplishes..."
                   value={formData.description}
@@ -278,8 +282,9 @@ export default function MyPrompts() {
               </div>
 
               <div className="form-group">
-                <label>Tags (Comma-separated)</label>
+                <label htmlFor="prompt-tags">Tags (Comma-separated)</label>
                 <input
+                  id="prompt-tags"
                   type="text"
                   placeholder="e.g. docker, devops, security, ci-cd"
                   value={formData.tags}
@@ -288,8 +293,9 @@ export default function MyPrompts() {
               </div>
 
               <div className="form-group">
-                <label>Prompt Content * (Use [VARIABLES] for placeholders)</label>
+                <label htmlFor="prompt-content">Prompt Content * (Use [VARIABLES] for placeholders)</label>
                 <textarea
+                  id="prompt-content"
                   rows={8}
                   placeholder="Write your detailed prompt instructions here. Example: Act as a Senior DevOps Engineer. Write a [FRAMEWORK] configuration..."
                   value={formData.prompt}

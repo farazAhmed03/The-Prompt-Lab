@@ -26,7 +26,7 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    fetchData();
+    void fetchData();
   }, []);
 
   const handleDeletePrompt = async (id) => {

@@ -51,12 +51,16 @@ app.get('/', (req, res) => {
   res.json({ message: 'PromptVerse REST API Operational' });
 });
 
-connectDB().then(async () => {
-  await ensureAdminAccount();
-  await ensureDefaultPrompts();
-  app.listen(PORT, () => {
-    console.log(`[PromptVerse] Server active on port ${PORT}`);
-    console.log(`[PromptVerse] Prompts API: http://localhost:${PORT}/api/prompts`);
-    console.log(`[PromptVerse] Auth API: http://localhost:${PORT}/api/auth`);
+connectDB()
+  .then(async () => {
+    await ensureAdminAccount();
+    await ensureDefaultPrompts();
+    app.listen(PORT, () => {
+      console.log(`[PromptVerse] Server active on port ${PORT}`);
+      console.log(`[PromptVerse] Prompts API: http://localhost:${PORT}/api/prompts`);
+      console.log(`[PromptVerse] Auth API: http://localhost:${PORT}/api/auth`);
+    });
+  })
+  .catch((err) => {
+    console.error('[PromptVerse] Database or Server Startup Failure:', err);
   });
-});

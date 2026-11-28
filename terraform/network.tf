@@ -63,6 +63,24 @@ resource "aws_security_group" "my_own_sg" {
     cidr_blocks = ["0.0.0.0/0"] // Only use MY IP in prod 
   }
 
+  # Port 3000: Grafana Monitoring Dashboard
+  ingress {
+    description = "Grafana Dashboard"
+    from_port   = 3000
+    to_port     = 3000
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Port 9090: Prometheus Metrics Server
+  ingress {
+    description = "Prometheus Server"
+    from_port   = 9090
+    to_port     = 9090
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   # Outbound: Full internet access
   egress {
     description = "Allow all outbound traffic"
