@@ -63,10 +63,10 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   # ============================================================================
-  # JOB 3: Docker Multi-Stage Build & Configuration Validation
+  # JOB 3: Docker Multi-Stage Build & DevSecOps Container Security Scanning
   # ============================================================================
   docker-validation:
-    name: Docker Build & Compose Check
+    name: Docker Build & Trivy Security Scan
     needs: test-and-lint
     runs-on: ubuntu-latest
 
@@ -81,4 +81,28 @@ jobs:
         run: docker compose config
 
       - name: Build Production Docker Images (Multi-Stage Builds)
-        run: docker compose build
+        run: |
+          docker build -t mern-backend:latest ./backend
+          docker build -t mern-frontend:latest ./frontend
+
+      # --- DevSecOps Step 1: Scan Backend Container Image ---
+      - name: Run Trivy Vulnerability Scanner on Backend
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'mern-backend:latest'
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      # --- DevSecOps Step 2: Scan Frontend Container Image ---
+      - name: Run Trivy Vulnerability Scanner on Frontend
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'mern-frontend:latest'
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
