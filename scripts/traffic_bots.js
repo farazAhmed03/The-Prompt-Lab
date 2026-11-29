@@ -137,6 +137,7 @@ for (let i = 0; i < args.length; i++) {
     MODE = 'realistic';
   }
   if (args[i] === '--flood') {
+    MODE = 'flood';
     DELAY_MS = 0;
   }
   if (args[i] === '--continuous') DURATION_SEC = 0;
@@ -360,6 +361,24 @@ async function runStressBot(botId) {
   }
 }
 
+// Maximum Requests Flood Mode (Zero delay, high-speed lightweight endpoints)
+async function runFloodBot(botId) {
+  const endpoints = [
+    '/api/status',
+    '/api/prompts',
+    '/api/prompts?sort=popular',
+    '/api/prompts?sort=newest',
+    '/api/prompts/categories',
+  ];
+  while (isRunning) {
+    const target = endpoints[Math.floor(Math.random() * endpoints.length)];
+    await safeFetch(`${BASE_URL}${target}`, {
+      method: 'GET',
+      headers: { 'User-Agent': `PromptVerse-Flood-${botId}` },
+    });
+  }
+}
+
 let dashboardInterval = null;
 
 function printDashboard(startTime) {
@@ -472,7 +491,9 @@ async function main() {
   // Spawn bot workers
   const botPromises = [];
   for (let i = 1; i <= BOT_COUNT; i++) {
-    botPromises.push(MODE === 'stress' ? runStressBot(i) : runRealLifeBot(i));
+    if (MODE === 'stress') botPromises.push(runStressBot(i));
+    else if (MODE === 'flood') botPromises.push(runFloodBot(i));
+    else botPromises.push(runRealLifeBot(i));
   }
 
   if (DURATION_SEC > 0) {
