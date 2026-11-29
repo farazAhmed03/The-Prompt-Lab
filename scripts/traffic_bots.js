@@ -117,11 +117,11 @@ const SEARCH_TERMS = ['Docker', 'Kubernetes', 'DevOps', 'Security', 'Terraform',
 // CLI Argument Parsing
 const args = process.argv.slice(2);
 let BOT_COUNT = 50;
-let DURATION_SEC = 300; // 5 minutes default
+let DURATION_SEC = 600; // Default: 600 seconds (Full 10 Minutes continuous)
 let BASE_URL = TARGET_URL;
-let MODE = 'realistic'; // 'realistic' (creates users/prompts/likes) or 'stress' (100% CPU hammer)
-let TIMEOUT_MS = 15000;
-let DELAY_MS = 300; // Default pacing for realistic mode
+let MODE = 'realistic'; // 'realistic' or 'stress'
+let TIMEOUT_MS = 30000; // Generous 30s timeout so heavy queued requests never abort prematurely
+let DELAY_MS = 300;
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--bots' && args[i + 1]) BOT_COUNT = parseInt(args[i + 1], 10);
