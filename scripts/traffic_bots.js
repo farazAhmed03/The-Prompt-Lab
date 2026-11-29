@@ -14,11 +14,15 @@ const args = process.argv.slice(2);
 let BOT_COUNT = 50;
 let DURATION_SEC = 60;
 let BASE_URL = TARGET_URL;
+let IS_FLOOD = false;
+let DELAY_MS = 0; // Default zero delay for maximum requests
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--bots' && args[i + 1]) BOT_COUNT = parseInt(args[i + 1], 10);
   if (args[i] === '--duration' && args[i + 1]) DURATION_SEC = parseInt(args[i + 1], 10);
   if (args[i] === '--url' && args[i + 1]) BASE_URL = args[i + 1];
+  if (args[i] === '--delay' && args[i + 1]) DELAY_MS = parseInt(args[i + 1], 10);
+  if (args[i] === '--flood') IS_FLOOD = true;
 }
 
 const stats = {
@@ -78,8 +82,9 @@ async function executeRandomAction(botId) {
 async function runBot(botId) {
   while (isRunning) {
     await executeRandomAction(botId);
-    // Realistic human pause (100ms - 500ms)
-    await new Promise((r) => setTimeout(r, Math.random() * 400 + 100));
+    if (!IS_FLOOD && DELAY_MS > 0) {
+      await new Promise((r) => setTimeout(r, DELAY_MS));
+    }
   }
 }
 
