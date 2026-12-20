@@ -20,16 +20,16 @@ resource "aws_lb_target_group" "main_tg" {
   protocol             = "HTTPS"
   vpc_id               = data.aws_vpc.default.id
   target_type          = "instance"
-  deregistration_delay = 300
+  deregistration_delay = 60
 
   health_check {
     enabled             = true
     protocol            = "HTTPS"
     port                = "traffic-port"
     path                = "/api/status"
-    interval            = 30
+    interval            = 15
     timeout             = 5
-    healthy_threshold   = 5
+    healthy_threshold   = 2
     unhealthy_threshold = 2
     matcher             = "200"
   }

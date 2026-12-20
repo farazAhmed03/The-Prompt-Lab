@@ -62,7 +62,7 @@ export const getPrompts = async (req, res) => {
       if (sort === 'liked') sortOption = { 'likes.length': -1, createdAt: -1 };
 
       const prompts = await Prompt.find(query)
-        .populate('user', 'name email role')
+        .populate('user', 'name role')
         .sort(sortOption);
 
       return res.json(prompts);
@@ -124,7 +124,7 @@ export const getPromptById = async (req, res) => {
     const { id } = req.params;
 
     if (getMongoStatus()) {
-      const prompt = await Prompt.findById(id).populate('user', 'name email role');
+      const prompt = await Prompt.findById(id).populate('user', 'name role');
       if (!prompt) return res.status(404).json({ message: 'Prompt not found' });
       return res.json(prompt);
     }

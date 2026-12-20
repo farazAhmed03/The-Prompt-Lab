@@ -19,12 +19,19 @@ resource "aws_launch_template" "spot_lt" {
     enabled = true
   }
 
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
+
   block_device_mappings {
     device_name = "/dev/sda1"
 
     ebs {
       volume_size           = 20
       volume_type           = "gp3"
+      encrypted             = true
       delete_on_termination = true
     }
   }

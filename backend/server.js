@@ -1,13 +1,15 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import { connectDB, getMongoStatus } from './config/db.js';
+import { getJwtSecret } from './config/env.js';
 import promptRoutes from './routes/promptRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import { ensureAdminAccount } from './controllers/authController.js';
 import { ensureDefaultPrompts } from './controllers/promptController.js';
 
-dotenv.config();
+// Fail fast on startup if required signing secrets are missing or weak
+getJwtSecret();
 
 const app = express();
 app.disable('x-powered-by');

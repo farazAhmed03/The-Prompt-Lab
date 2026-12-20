@@ -18,7 +18,7 @@ resource "aws_security_group" "my_own_sg" {
   description = "Security Group for devops-project (SSH 22, Frontend 80, HTTPS 443, Backend 5000, Mongo-Express 8081)"
   vpc_id      = data.aws_vpc.default.id
 
-  # Port 22: Remote SSH Administrative Access
+  # Port 22: Remote SSH Administrative Access (dynamic operator IP; prefer AWS SSM Session Manager in strict prod)
   ingress {
     description = "SSH Administrative Access"
     from_port   = 22
@@ -54,29 +54,14 @@ resource "aws_security_group" "my_own_sg" {
   #   cidr_blocks = ["0.0.0.0/0"]
   # }
 
-  # Port 8081: Mongo-Express Database Web GUI Dashboard
-  ingress {
-    description = "Mongo-Express GUI Dashboard"
-    from_port   = 8081
-    to_port     = 8081
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"] // Only use MY IP in prod 
-  }
+  # Port 8081 (Mongo-Express) and 9090 (Prometheus) intentionally NOT exposed publicly;
+  # access Mongo-Express over SSH tunnel (127.0.0.1:8081) and Prometheus internally via Docker network.
 
-  # Port 3000: Grafana Monitoring Dashboard
+  # Port 3000: Grafana Monitoring Dashboard (protected by Grafana auth for dynamic operator IP)
   ingress {
     description = "Grafana Dashboard"
     from_port   = 3000
     to_port     = 3000
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  # Port 9090: Prometheus Metrics Server
-  ingress {
-    description = "Prometheus Server"
-    from_port   = 9090
-    to_port     = 9090
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }

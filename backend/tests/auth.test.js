@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret, getAdminConfig } from '../config/env.js';
 
 describe('PromptVerse Authentication & Security Unit Tests', () => {
   const testSecret = 'test_super_secret_jwt_key_2026';
@@ -46,6 +47,47 @@ describe('PromptVerse Authentication & Security Unit Tests', () => {
       { name: 'JsonWebTokenError' },
       'Should throw JsonWebTokenError on tampered token'
     );
+  });
+
+  it('should reject missing or placeholder JWT secrets', () => {
+    const prev = process.env.JWT_SECRET;
+    try {
+      delete process.env.JWT_SECRET;
+      assert.throws(() => getJwtSecret(), /Invalid or weak JWT_SECRET/);
+
+      process.env.JWT_SECRET = 'supersecretjwtkey_123456789_mern_blog';
+      assert.throws(() => getJwtSecret(), /Invalid or weak JWT_SECRET/);
+
+      process.env.JWT_SECRET = 'CHANGE_ME_GENERATE_32_PLUS_CHAR_RANDOM_SECRET';
+      assert.throws(() => getJwtSecret(), /Invalid or weak JWT_SECRET/);
+
+      process.env.JWT_SECRET = 'a_very_strong_random_secret_over_32_chars_long';
+      assert.strictEqual(getJwtSecret(), 'a_very_strong_random_secret_over_32_chars_long');
+    } finally {
+      if (prev === undefined) delete process.env.JWT_SECRET;
+      else process.env.JWT_SECRET = prev;
+    }
+  });
+
+  it('should skip admin seeding when ADMIN_PASSWORD is missing or default', () => {
+    const prevEmail = process.env.ADMIN_EMAIL;
+    const prevPass = process.env.ADMIN_PASSWORD;
+    try {
+      process.env.ADMIN_EMAIL = 'admin@example.com';
+      process.env.ADMIN_PASSWORD = 'admin03042002';
+      assert.strictEqual(getAdminConfig(), null);
+
+      process.env.ADMIN_PASSWORD = 'Str0ng!UniqueAdminPass#2026';
+      assert.deepStrictEqual(getAdminConfig(), {
+        email: 'admin@example.com',
+        password: 'Str0ng!UniqueAdminPass#2026',
+      });
+    } finally {
+      if (prevEmail === undefined) delete process.env.ADMIN_EMAIL;
+      else process.env.ADMIN_EMAIL = prevEmail;
+      if (prevPass === undefined) delete process.env.ADMIN_PASSWORD;
+      else process.env.ADMIN_PASSWORD = prevPass;
+    }
   });
 });
 

@@ -2,34 +2,29 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import { getMongoStatus } from '../config/db.js';
+import { getJwtSecret, getAdminConfig } from '../config/env.js';
 import { loadStoredUsers, persistUsers } from '../config/storage.js';
 import { isCleanString, sanitizeHtml } from '../utils/security.js';
 
-const adminEmail = process.env.ADMIN_EMAIL || 'admin@devops.com';
-const adminPassword = process.env.ADMIN_PASSWORD || 'admin03042002';
-const hashedAdminPassword = bcrypt.hashSync(adminPassword, 10);
-
-const defaultUsers = [
-  {
-    _id: 'admin_master',
-    name: 'Site Administrator',
-    email: adminEmail.toLowerCase(),
-    password: hashedAdminPassword,
-    role: 'admin',
-    createdAt: new Date().toISOString(),
-  },
-];
+const adminConfig = getAdminConfig();
+const defaultUsers = adminConfig
+  ? [
+      {
+        _id: 'admin_master',
+        name: 'Site Administrator',
+        email: adminConfig.email,
+        password: bcrypt.hashSync(adminConfig.password, 10),
+        role: 'admin',
+        createdAt: new Date().toISOString(),
+      },
+    ]
+  : [];
 
 // Persistent user store
 export const memoryUsers = loadStoredUsers(defaultUsers);
 
-// Ensure admin exists in stored users and has latest credentials
-const memoryAdminIdx = memoryUsers.findIndex((u) => u.role === 'admin' || u.email === adminEmail.toLowerCase());
-if (memoryAdminIdx >= 0) {
-  memoryUsers[memoryAdminIdx].email = adminEmail.toLowerCase();
-  memoryUsers[memoryAdminIdx].password = hashedAdminPassword;
-  persistUsers(memoryUsers);
-} else {
+// Provision initial memory admin once if configured and absent (never overwrite existing password)
+if (adminConfig && !memoryUsers.some((u) => u.role === 'admin' || u.email === adminConfig.email)) {
   memoryUsers.unshift(defaultUsers[0]);
   persistUsers(memoryUsers);
 }
@@ -44,42 +39,33 @@ export const findMemoryUserById = (id) => {
 const generateToken = (id) => {
   return jwt.sign(
     { id },
-    process.env.JWT_SECRET || 'supersecretjwtkey_123456789_mern_blog',
+    getJwtSecret(),
     { expiresIn: '30d' }
   );
 };
 
 export const ensureAdminAccount = async () => {
   if (!getMongoStatus()) return;
+  const config = getAdminConfig();
+  if (!config) {
+    console.log('[Auth] Skipping admin auto-provisioning (ADMIN_EMAIL/strong ADMIN_PASSWORD not set).');
+    return;
+  }
+
   try {
-    // 1. Check if an account already exists with admin@devops.com
-    let existing = await User.findOne({ email: adminEmail.toLowerCase() });
-    if (existing) {
-      existing.password = adminPassword;
-      existing.role = 'admin';
-      await existing.save();
-      console.log(`[Auth] Master Administrator password synchronized: ${adminEmail}`);
+    // Only provision an initial administrator if none exists (never overwrite rotated passwords)
+    const existingAdmin = await User.findOne({ $or: [{ role: 'admin' }, { email: config.email }] });
+    if (existingAdmin) {
       return;
     }
 
-    // 2. Check if a legacy admin (e.g. admin@blog.com) exists and update it
-    const legacyAdmin = await User.findOne({ role: 'admin' });
-    if (legacyAdmin) {
-      legacyAdmin.email = adminEmail.toLowerCase();
-      legacyAdmin.password = adminPassword;
-      await legacyAdmin.save();
-      console.log(`[Auth] Migrated legacy administrator to: ${adminEmail}`);
-      return;
-    }
-
-    // 3. Provision brand new admin account
     await User.create({
       name: 'Site Administrator',
-      email: adminEmail.toLowerCase(),
-      password: adminPassword,
+      email: config.email,
+      password: config.password,
       role: 'admin',
     });
-    console.log(`[Auth] Master Administrator account provisioned: ${adminEmail}`);
+    console.log(`[Auth] Initial Administrator account provisioned: ${config.email}`);
   } catch (err) {
     console.error('[Auth] Failed to seed admin account in DB:', err.message);
   }

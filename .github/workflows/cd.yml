@@ -29,9 +29,20 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           port: ${{ secrets.EC2_PORT }}
           script_stop: true
+          envs: ROLLBACK_COMMIT
           script: |
             test -d /home/ubuntu/The-Prompt-Lab/.git || git clone https://github.com/farazAhmed03/The-Prompt-Lab.git /home/ubuntu/The-Prompt-Lab
             cd /home/ubuntu/The-Prompt-Lab
             git fetch origin main
-            git reset --hard ${{ inputs.rollback_commit || 'origin/main' }}
+            TARGET_REF="origin/main"
+            if [ -n "$ROLLBACK_COMMIT" ]; then
+              if ! echo "$ROLLBACK_COMMIT" | grep -Eq '^[0-9a-fA-F]{7,40}$'; then
+                echo "Invalid rollback commit SHA: $ROLLBACK_COMMIT" >&2
+                exit 1
+              fi
+              TARGET_REF="$ROLLBACK_COMMIT"
+            fi
+            git reset --hard "$TARGET_REF"
             bash ./scripts/deploy.sh
+        env:
+          ROLLBACK_COMMIT: ${{ inputs.rollback_commit }}

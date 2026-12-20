@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { getMongoStatus } from '../config/db.js';
+import { getJwtSecret } from '../config/env.js';
 import { findMemoryUserById } from '../controllers/authController.js';
 
 export const protect = async (req, res, next) => {
@@ -14,7 +15,7 @@ export const protect = async (req, res, next) => {
       token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(
         token,
-        process.env.JWT_SECRET || 'supersecretjwtkey_123456789_mern_blog'
+        getJwtSecret()
       );
 
       if (getMongoStatus()) {

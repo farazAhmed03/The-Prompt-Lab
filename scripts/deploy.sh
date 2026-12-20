@@ -3,8 +3,16 @@ set -e
 
 cd /home/ubuntu/The-Prompt-Lab
 
-# Ensure environment file exists (preserves user secrets if present)
-test -f .env || cp .env.example .env
+# Require a configured production .env without placeholder values
+if [ ! -f .env ]; then
+  echo "ERROR: Missing .env file. Create .env with strong production secrets before deploying." >&2
+  exit 1
+fi
+if grep -q "CHANGE_ME_" .env; then
+  echo "ERROR: .env still contains CHANGE_ME_ placeholders. Rotate all secrets before deploying." >&2
+  exit 1
+fi
+chmod 600 .env
 
 DOMAIN="devops-project-demo.study"
 
@@ -14,7 +22,14 @@ if [ ! -f /etc/letsencrypt/live/$DOMAIN/fullchain.pem ]; then
   which certbot >/dev/null 2>&1 || (sudo apt-get update -y && sudo apt-get install -y certbot)
   docker compose stop frontend || true
   sudo certbot certonly --standalone -d $DOMAIN -d www.$DOMAIN --non-interactive --agree-tos -m admin@$DOMAIN
-  sudo chmod -R 755 /etc/letsencrypt/live /etc/letsencrypt/archive
+fi
+
+# Restrict TLS private key permissions while preserving read access for nginx-unprivileged (UID/GID 101)
+if [ -d /etc/letsencrypt/archive/$DOMAIN ]; then
+  sudo chown -R root:101 /etc/letsencrypt/live /etc/letsencrypt/archive
+  sudo chmod 0750 /etc/letsencrypt/live /etc/letsencrypt/archive /etc/letsencrypt/live/$DOMAIN /etc/letsencrypt/archive/$DOMAIN
+  sudo chmod 0644 /etc/letsencrypt/archive/$DOMAIN/cert*.pem /etc/letsencrypt/archive/$DOMAIN/chain*.pem /etc/letsencrypt/archive/$DOMAIN/fullchain*.pem
+  sudo chmod 0640 /etc/letsencrypt/archive/$DOMAIN/privkey*.pem
 fi
 
 # Build and start Docker containers

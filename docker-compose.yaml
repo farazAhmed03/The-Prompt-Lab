@@ -6,51 +6,66 @@ services:
     image: mongo:7.0
     container_name: mern-mongodb
     restart: always
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    mem_limit: 288m
     env_file:
-      - ./.env   
+      - ./.env
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     networks:
       - mern-network
 
-  # 2. Mongo-Express Dashboard
+  # 2. Mongo-Express Dashboard (Optional debug profile to save RAM in production)
   mongo-express:
     image: mongo-express
     container_name: mern-mongo-express
-    restart: always
+    profiles: ["debug"]
+    restart: unless-stopped
+    mem_limit: 96m
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     env_file:
-      - ./.env   
+      - ./.env
     environment:
       PORT: 8081
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
     networks:
       - mern-network
-  
+
   # 3. Node.js Backend API
   backend:
     build: ./backend
     container_name: mern-backend
     restart: always
+    mem_limit: 300m
     env_file:
-      - ./.env  
+      - ./.env
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
     networks:
       - mern-network
-  
+
   # 4. React Frontend + Nginx (HTTP + SSL HTTPS)
   frontend:
     build: ./frontend
     container_name: mern-frontend
     restart: always
+    mem_limit: 64m
     ports:
       - "80:8080"
       - "443:8443"
     volumes:
-      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /etc/letsencrypt/live/devops-project-demo.study:/etc/letsencrypt/live/devops-project-demo.study:ro
+      - /etc/letsencrypt/archive/devops-project-demo.study:/etc/letsencrypt/archive/devops-project-demo.study:ro
     depends_on:
       - backend
     networks:
